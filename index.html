@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Arsip & Memo - SMAN 9 Halmahera Barat</title>
+    <!-- Tailwind CSS untuk tata letak modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk visualisasi grafik kearsipan -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Kustomisasi scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar / Navigasi Kiri -->
+    <aside id="sidebar" class="bg-indigo-950 text-slate-100 w-full md:w-64 flex-shrink-0 flex flex-col transition-all duration-300 z-30">
+        <!-- Logo & Informasi Sekolah -->
+        <div class="p-6 border-b border-indigo-900 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-amber-500 rounded-xl text-indigo-950 shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-sm tracking-wide leading-tight">SMAN 9 HALBAR</h1>
+                    <span class="text-[10px] text-amber-400 font-bold uppercase tracking-widest">E-Arsip Perpus</span>
+                </div>
+            </div>
+            <button id="toggle-sidebar" class="md:hidden text-slate-100 hover:text-amber-400">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Profil Akses Pengguna -->
+        <div class="p-4 mx-4 my-3 bg-indigo-900/40 rounded-2xl border border-indigo-800/60 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-indigo-700 flex items-center justify-center text-amber-400 font-bold text-xs" id="user-avatar">
+                    T
+                </div>
+                <div>
+                    <p class="text-[10px] text-indigo-300 font-medium">Status Akses</p>
+                    <p class="text-xs font-bold text-slate-100" id="role-text">Tamu (Publik)</p>
+                </div>
+            </div>
+            <button id="btn-login-trigger" class="text-[10px] bg-amber-500 hover:bg-amber-600 text-indigo-950 font-black px-2.5 py-1.5 rounded-lg transition-all duration-200" onclick="openLoginModal()">
+                Masuk
+            </button>
+        </div>
+
+        <!-- Menu Pilihan Modul -->
+        <nav class="flex-1 px-4 py-2 space-y-1">
+            <button onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-slate-300 hover:bg-indigo-900 hover:text-white" data-tab="dashboard">
+                <i class="fa-solid fa-chart-line w-5 text-amber-400"></i>
+                <span class="font-semibold text-xs">Dashboard Utama</span>
+            </button>
+            <button onclick="switchTab('surat-masuk')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-slate-300 hover:bg-indigo-900 hover:text-white" data-tab="surat-masuk">
+                <i class="fa-solid fa-download w-5 text-blue-400"></i>
+                <span class="font-semibold text-xs">Surat Masuk</span>
+            </button>
+            <button onclick="switchTab('surat-keluar')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-slate-300 hover:bg-indigo-900 hover:text-white" data-tab="surat-keluar">
+                <i class="fa-solid fa-upload w-5 text-emerald-400"></i>
+                <span class="font-semibold text-xs">Surat Keluar</span>
+            </button>
+            <button onclick="switchTab('memo-rapat')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-slate-300 hover:bg-indigo-900 hover:text-white" data-tab="memo-rapat">
+                <i class="fa-solid fa-file-invoice w-5 text-amber-400"></i>
+                <span class="font-semibold text-xs">Memo Rapat Guru</span>
+            </button>
+            <!-- Fitur No-Code Baru: Basis Data Spreadsheet -->
+            <button onclick="switchTab('nocode-center')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all text-slate-300 hover:bg-indigo-900 hover:text-white" data-tab="nocode-center">
+                <i class="fa-solid fa-table w-5 text-purple-400"></i>
+                <span class="font-bold text-[11px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full inline-block float-right md:float-none">No-Code Sheet</span>
+            </button>
+        </nav>
+
+        <!-- Kaki Sidebar -->
+        <div class="p-4 border-t border-indigo-900 text-center text-[10px] text-indigo-300">
+            <p class="font-semibold">SMA Negeri 9 Halmahera Barat</p>
+            <p class="mt-0.5 text-slate-500">Kec. Jailolo, Kab. Halbar</p>
+        </div>
+    </aside>
+
+    <!-- Konten Utama Halaman -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+        <!-- Batas Atas / Header -->
+        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 shadow-sm z-10">
+            <div class="flex items-center gap-4">
+                <button id="mobile-menu-btn" class="md:hidden text-slate-600 hover:text-indigo-600">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="flex flex-col">
+                    <h2 id="header-title" class="text-sm font-black text-slate-800 uppercase tracking-wider">Ringkasan Dashboard</h2>
+                    <span class="text-[10px] text-slate-400 font-semibold">Perpustakaan SMAN 9 Halbar</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs text-slate-400 font-bold tracking-wide" id="live-time">Memuat waktu...</p>
+                    <p class="text-[10px] text-emerald-600 font-extrabold uppercase">Sistem Kearsipan Mandiri</p>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-200 hidden sm:block"></div>
+                <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+            </div>
+        </header>
+
+        <!-- Area Konten Dinamis -->
+        <div class="p-6 flex-1 overflow-y-auto">
+            
+            <!-- 1. MODUL DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Banner Selamat Datang Resmi Sekolah dengan Latar Belakang Gambar SMA Premium -->
+                <div class="relative rounded-3xl p-8 text-white shadow-xl overflow-hidden min-h-[220px] flex items-center bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80');">
+                    <!-- Overlay Gradasi Gelap demi Keterbacaan Teks -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-indigo-950/90 to-emerald-950/70 z-0"></div>
+                    
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="bg-amber-500 text-indigo-950 text-[10px] px-3 py-1 rounded-full font-black uppercase tracking-wider shadow-md">Portal Resmi Kearsipan</span>
+                        <h3 class="text-xl sm:text-3xl font-black mt-3 leading-tight text-white drop-shadow-md">Selamat Datang di Sistem Tata Kelola Surat & Memo Perpustakaan SMAN 9 Halmahera Barat</h3>
+                        <p class="text-slate-200 text-xs mt-2 leading-relaxed font-medium drop-shadow">Kelola semua arsip surat dinas, korespondensi eksternal, dan keputusan rapat internal dewan guru secara transparan, akuntabel, dan rapi dalam satu basis data No-Code.</p>
+                    </div>
+                    <div class="absolute right-6 bottom-6 text-white/10 text-9xl pointer-events-none hidden lg:block">
+                        <i class="fa-solid fa-school"></i>
+                    </div>
+                </div>
+
+                <!-- Indikator Statistik (Counter) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Surat Masuk -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-150 flex items-center justify-between hover:shadow-md transition duration-300">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Surat Masuk</span>
+                            <h4 class="text-3xl font-black text-indigo-950 mt-1" id="stat-surat-masuk">0</h4>
+                            <p class="text-[10px] text-emerald-600 font-semibold mt-2"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tersinkron Aman</p>
+                        </div>
+                        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                    </div>
+                    <!-- Surat Keluar -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-150 flex items-center justify-between hover:shadow-md transition duration-300">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Surat Keluar</span>
+                            <h4 class="text-3xl font-black text-indigo-950 mt-1" id="stat-surat-keluar">0</h4>
+                            <p class="text-[10px] text-emerald-600 font-semibold mt-2"><i class="fa-solid fa-paper-plane mr-1"></i> Terdistribusi Resmi</p>
+                        </div>
+                        <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                            <i class="fa-solid fa-share-from-square"></i>
+                        </div>
+                    </div>
+                    <!-- Memo Rapat Dewan Guru -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-150 flex items-center justify-between hover:shadow-md transition duration-300">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Memo & Notulen</span>
+                            <h4 class="text-3xl font-black text-indigo-950 mt-1" id="stat-memo-rapat">0</h4>
+                            <p class="text-[10px] text-amber-600 font-semibold mt-2"><i class="fa-solid fa-circle-check mr-1"></i> Publikasi Terbuka</p>
+                        </div>
+                        <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafik dan Kebijakan Sekolah -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Grafik Visualisasi -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-150 lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm">Visualisasi Arus Surat SMAN 9 Halbar</h3>
+                                <p class="text-[10px] text-slate-400 font-medium">Berdasarkan waktu penerimaan dan penerbitan berkas</p>
+                            </div>
+                            <span class="text-xs bg-slate-100 px-3 py-1 rounded-full text-slate-500 font-bold">Tahun Ini</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Arahan Kepala Sekolah -->
+                    <div class="bg-emerald-950/50 rounded-2xl p-6 border border-emerald-800/40 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-emerald-400 font-extrabold text-xs uppercase tracking-wider mb-4">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>Petunjuk Kepala Perpustakaan</span>
+                            </div>
+                            <p class="text-slate-300 text-xs leading-relaxed mb-4 italic">
+                                "Sistem E-Arsip ini menggunakan paradigma No-Code yang terhubung langsung ke basis data spreadsheet internal. Siapapun dari civitas akademika SMA Negeri 9 Halmahera Barat berhak meninjau agenda surat masuk/keluar serta mengunduh berkas pendukung demi terciptanya keterbukaan informasi."
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-3 border-t border-indigo-900/40 pt-4">
+                            <div class="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center text-indigo-950 font-black text-xs shadow-md">
+                                KP
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-black text-slate-100">Kaper SMAN 9 Halbar</h5>
+                                <p class="text-[9px] text-slate-400 font-medium">Penanggung Jawab Dokumentasi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Aktivitas Dokumen Terbaru -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-150">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Pembaruan Dokumen Terkini</h3>
+                            <p class="text-[10px] text-slate-400">Arsip yang baru saja dimasukkan ke dalam database sekolah</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] font-black tracking-wider">
+                                    <th class="pb-3 font-semibold">Jenis Berkas</th>
+                                    <th class="pb-3 font-semibold">Nomor Registrasi / Judul</th>
+                                    <th class="pb-3 font-semibold">Perihal Surat / Agenda</th>
+                                    <th class="pb-3 font-semibold">Tanggal Diarsipkan</th>
+                                    <th class="pb-3 font-semibold text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-recent-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Konten dinamis dari database -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MODUL SURAT MASUK -->
+            <section id="tab-surat-masuk" class="tab-content hidden space-y-6">
+                <!-- Panel Kontrol Pengurutan & Pencarian -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-150 shadow-sm">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-surat-masuk" oninput="filterSuratMasuk()" placeholder="Cari surat masuk sekolah..." class="pl-9 pr-4 py-2 w-full text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="exportToCSV('surat-masuk')" class="px-3.5 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 transition text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-csv text-emerald-600 text-sm"></i> Unduh File CSV
+                        </button>
+                        <button id="btn-add-masuk" onclick="openAddModal('masuk')" class="admin-only hidden px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-indigo-600/10">
+                            <i class="fa-solid fa-plus"></i> Tambah Surat Masuk
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Utama Surat Masuk -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-150 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-150 text-slate-500 uppercase text-[10px] font-black tracking-wider">
+                                <tr>
+                                    <th class="p-4">Klasifikasi</th>
+                                    <th class="p-4">No. Surat</th>
+                                    <th class="p-4">Pengirim / Instansi Asal</th>
+                                    <th class="p-4">Perihal / Isi Ringkas</th>
+                                    <th class="p-4">Tanggal Penerimaan</th>
+                                    <th class="p-4 text-center">Berkas Lampiran</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surat-masuk-table-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Diisi secara dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="surat-masuk-empty" class="hidden p-12 text-center text-slate-400">
+                        <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300 block"></i>
+                        <span class="text-xs font-bold">Data surat masuk belum dimasukkan ke database sekolah.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. MODUL SURAT KELUAR -->
+            <section id="tab-surat-keluar" class="tab-content hidden space-y-6">
+                <!-- Panel Kontrol Surat Keluar -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-150 shadow-sm">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-surat-keluar" oninput="filterSuratKeluar()" placeholder="Cari surat keluar sekolah..." class="pl-9 pr-4 py-2 w-full text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="exportToCSV('surat-keluar')" class="px-3.5 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 transition text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-csv text-emerald-600 text-sm"></i> Unduh File CSV
+                        </button>
+                        <button id="btn-add-keluar" onclick="openAddModal('keluar')" class="admin-only hidden px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-indigo-600/10">
+                            <i class="fa-solid fa-plus"></i> Tambah Surat Keluar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Utama Surat Keluar -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-150 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-150 text-slate-500 uppercase text-[10px] font-black tracking-wider">
+                                <tr>
+                                    <th class="p-4">Klasifikasi</th>
+                                    <th class="p-4">No. Surat</th>
+                                    <th class="p-4">Tujuan / Instansi Penerima</th>
+                                    <th class="p-4">Perihal / Isi Ringkas</th>
+                                    <th class="p-4">Tanggal Pengiriman</th>
+                                    <th class="p-4 text-center">Berkas Lampiran</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surat-keluar-table-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Diisi secara dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="surat-keluar-empty" class="hidden p-12 text-center text-slate-400">
+                        <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300 block"></i>
+                        <span class="text-xs font-bold">Data surat keluar belum terarsip di sistem sekolah.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. MODUL MEMO RAPAT -->
+            <section id="tab-memo-rapat" class="tab-content hidden space-y-6">
+                <!-- Panel Kontrol Memo -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-150 shadow-sm">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-memo" oninput="filterMemo()" placeholder="Cari notulen / topik rapat guru..." class="pl-9 pr-4 py-2 w-full text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                    </div>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button id="btn-add-memo" onclick="openAddModal('memo')" class="admin-only hidden px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-indigo-600/10">
+                            <i class="fa-solid fa-plus"></i> Terbitkan Memo Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Memo Cards -->
+                <div id="memo-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 font-medium">
+                    <!-- Diisi secara dinamis -->
+                </div>
+                <div id="memo-empty" class="hidden p-12 text-center text-slate-400 bg-white rounded-2xl border border-slate-150">
+                    <i class="fa-solid fa-calendar-xmark text-4xl mb-3 text-slate-300 block"></i>
+                    <span class="text-xs font-bold">Belum ada rilis memo rapat guru bulan ini.</span>
+                </div>
+            </section>
+
+            <!-- 5. MODUL NO-CODE SPREADSHEET CENTER (Eksklusif SMAN 9 Halbar) -->
+            <section id="tab-nocode-center" class="tab-content hidden space-y-6">
+                <!-- Banner Penjelasan No-Code -->
+                <div class="bg-gradient-to-r from-purple-900 to-indigo-950 rounded-2xl p-6 text-white shadow-lg border border-purple-800">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[9px] px-2.5 py-1 rounded-full font-black uppercase tracking-wider">Modul Tanpa Kode (No-Code Grid)</span>
+                            <h3 class="text-lg font-black mt-2">Pusat Integrasi & Editor Spreadsheet</h3>
+                            <p class="text-purple-200 text-xs mt-1 leading-relaxed max-w-2xl">
+                                Bapak Kepala Perpustakaan tidak perlu menulis kode apa pun! Gunakan editor tabel di bawah ini untuk mengubah data kearsipan sekolah layaknya mengisi Google Sheets atau Microsoft Excel secara langsung.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="triggerImportCSV()" class="px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-file-import"></i> Unggah Excel/CSV
+                            </button>
+                            <input type="file" id="nocode-import-file" class="hidden" accept=".csv" onchange="handleImportCSV(event)">
+                            <button onclick="saveSpreadsheetChanges()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-indigo-950 text-xs font-extrabold rounded-xl transition flex items-center gap-1.5 shadow">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Tabel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editor Tabel No-Code -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-150 p-6 space-y-4">
+                    <!-- Selector Kategori Tabel -->
+                    <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-4">
+                        <button onclick="switchSpreadsheetSource('surat_masuk')" id="btn-source-masuk" class="px-4 py-2 rounded-xl text-xs font-black transition-all bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            <i class="fa-solid fa-download mr-1"></i> Tabel Surat Masuk
+                        </button>
+                        <button onclick="switchSpreadsheetSource('surat_keluar')" id="btn-source-keluar" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">
+                            <i class="fa-solid fa-upload mr-1"></i> Tabel Surat Keluar
+                        </button>
+                        <button onclick="switchSpreadsheetSource('memo_rapat')" id="btn-source-memo" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50">
+                            <i class="fa-solid fa-file-invoice mr-1"></i> Tabel Memo Rapat
+                        </button>
+                    </div>
+
+                    <!-- Keterangan Penggunaan No-Code -->
+                    <div class="bg-amber-50 rounded-xl p-3 border border-amber-200 flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-sm mt-0.5"></i>
+                        <p class="text-[11px] text-amber-800 leading-relaxed font-semibold">
+                            Tips No-Code: Klik dua kali pada baris mana pun untuk mengedit isi sel secara langsung. Gunakan baris baru di bagian bawah untuk menambahkan data secara kilat. Jangan lupa klik <span class="underline">Simpan Tabel</span> setelah selesai melakukan pembaruan.
+                        </p>
+                    </div>
+
+                    <!-- Area Grid Spreadsheet SMAN 9 Halbar -->
+                    <div class="overflow-x-auto border border-slate-150 rounded-xl">
+                        <table class="w-full text-left text-xs table-auto border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-150 font-black text-slate-500 text-[10px] uppercase">
+                                <tr id="spreadsheet-header-row">
+                                    <!-- Diisi dinamis -->
+                                </tr>
+                            </thead>
+                            <tbody id="spreadsheet-body" class="divide-y divide-slate-100 font-medium">
+                                <!-- Diisi dinamis -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Aksi Tambah Baris Cepat -->
+                    <div class="flex justify-between items-center pt-2">
+                        <button onclick="addNewRowToSpreadsheet()" class="px-3.5 py-2 border border-dashed border-indigo-300 hover:border-indigo-500 text-indigo-600 hover:text-indigo-800 text-xs font-black rounded-xl transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Tambah Baris Baru
+                        </button>
+                        <p class="text-[10px] text-slate-400 font-semibold" id="spreadsheet-status">Tabel terdaftar: 3 data</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL 1: Login Otoritas Kaper/Admin -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden transform transition-all border border-slate-100">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-black text-slate-800 text-sm uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-indigo-600"></i> Otoritas Admin
+                </h3>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-[11px] text-slate-500 leading-relaxed font-semibold">Gunakan Kode Sandi resmi untuk mengaktifkan opsi pembuatan, penyuntingan, dan penghapusan arsip perpustakaan.</p>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Kode Akses / Sandi</label>
+                    <input type="password" id="admin-password" placeholder="••••••••" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                </div>
+                <button onclick="attemptLogin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-2.5 rounded-xl text-xs transition shadow-md shadow-indigo-600/10">
+                    Verifikasi Hak Akses
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Form Input/Edit Arsip Surat -->
+    <div id="doc-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+                <h3 id="doc-modal-title" class="font-black text-slate-800 text-sm uppercase tracking-wider">Tambah Dokumen</h3>
+                <button onclick="closeDocModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto flex-1 font-medium">
+                <input type="hidden" id="doc-id">
+                <input type="hidden" id="doc-type">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Nomor Registrasi Surat *</label>
+                        <input type="text" id="doc-no" placeholder="Contoh: 421.3/SMAN.09/HALBAR/VI/2026" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label id="lbl-source-dest" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Pengirim / Instansi *</label>
+                        <input type="text" id="doc-source-dest" placeholder="Nama pengirim / tujuan" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Klasifikasi Prioritas *</label>
+                        <select id="doc-priority" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Biasa">Biasa</option>
+                            <option value="Penting">Penting</option>
+                            <option value="Rahasia">Rahasia</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Perihal Utama Berkas *</label>
+                        <input type="text" id="doc-subject" placeholder="Subjek pokok surat" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label id="lbl-date" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Tanggal Terbit *</label>
+                        <input type="date" id="doc-date" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label id="lbl-action-date" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Tanggal Pengarsipan *</label>
+                        <input type="date" id="doc-action-date" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Catatan Tambahan / Disposisi Kaper</label>
+                        <textarea id="doc-notes" rows="3" placeholder="Masukan disposisi Kepala Perpustakaan atau keterangan arsip disini..." class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <!-- Upload file asli No-Code -->
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Lampiran Berkas PDF / Gambar (Unggah File Asli)</label>
+                        <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-4 text-center cursor-pointer transition relative" onclick="triggerFileInput('dummy-file-input')">
+                            <i class="fa-solid fa-file-circle-plus text-indigo-500 text-xl mb-1"></i>
+                            <p class="text-xs font-bold text-slate-600" id="file-upload-status">Ketuk untuk melampirkan berkas scan digital asli (PDF/Gambar/Word)</p>
+                            <p class="text-[9px] text-slate-400 mt-0.5">Sistem No-Code akan memproses & menyimpan berkas ini secara aman</p>
+                            <input type="file" id="dummy-file-input" class="hidden" onchange="handleFileChange(event, 'file-upload-status')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3 flex-shrink-0">
+                <button onclick="closeDocModal()" class="px-4 py-2.5 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-600 transition">Batal</button>
+                <button onclick="saveDocument()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition">Simpan Berkas</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Form Input/Edit Memo Rapat -->
+    <div id="memo-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+                <h3 id="memo-modal-title" class="font-black text-slate-800 text-sm uppercase tracking-wider">Memo Rapat Guru Baru</h3>
+                <button onclick="closeMemoModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto flex-1 font-medium">
+                <input type="hidden" id="memo-id">
+
+                <div>
+                    <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Topik Utama Rapat *</label>
+                    <input type="text" id="memo-title" placeholder="Contoh: Rapat Koordinasi Pemilihan Buku Sastra Baru" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Tanggal Pelaksanaan *</label>
+                        <input type="date" id="memo-date" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Waktu Pelaksanaan *</label>
+                        <input type="text" id="memo-time" placeholder="Contoh: 10:00 WIT - Selesai" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Tempat / Ruang *</label>
+                        <input type="text" id="memo-location" placeholder="Ruang Perpustakaan SMAN 9 Halbar" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Pimpinan Rapat / Penanggung Jawab *</label>
+                        <input type="text" id="memo-author" placeholder="Contoh: Kepala Perpustakaan SMAN 9 Halbar" class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Poin Utama Hasil Rapat / Kesepakatan *</label>
+                        <textarea id="memo-content" rows="4" placeholder="Tuliskan butir-butir keputusan atau agenda rapat secara jelas..." class="w-full px-4 py-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+                    <!-- Upload Lampiran untuk Memo Rapat -->
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">Unggah Lampiran Berkas Rapat (PDF/Foto Hasil Notulen)</label>
+                        <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-4 text-center cursor-pointer transition relative" onclick="triggerFileInput('memo-file-input')">
+                            <i class="fa-solid fa-file-pdf text-amber-500 text-xl mb-1"></i>
+                            <p class="text-xs font-bold text-slate-600" id="memo-file-status">Ketuk untuk melampirkan berkas penunjang rapat</p>
+                            <input type="file" id="memo-file-input" class="hidden" onchange="handleFileChange(event, 'memo-file-status')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-3 flex-shrink-0">
+                <button onclick="closeMemoModal()" class="px-4 py-2.5 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-bold text-slate-600 transition">Batal</button>
+                <button onclick="saveMemo()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition">Kirim Memo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Viewer & Cetak Memo Format Resmi SMAN 9 Halbar -->
+    <div id="print-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between flex-shrink-0">
+                <span class="text-[10px] text-indigo-600 font-extrabold uppercase tracking-widest"><i class="fa-solid fa-eye"></i> Pratinjau Cetak Memo Resmi</span>
+                <div class="flex gap-2">
+                    <button onclick="printMemoDiv()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-indigo-950 rounded-xl text-xs font-black flex items-center gap-1 transition">
+                        <i class="fa-solid fa-print"></i> Cetak Dokumen / PDF
+                    </button>
+                    <button onclick="closePrintModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-8 overflow-y-auto flex-1 bg-white" id="printable-area">
+                <!-- KOP SURAT SEKOLAH SMA NEGERI 9 HALMAHERA BARAT -->
+                <div class="text-center border-b-4 border-double border-slate-900 pb-3 mb-6">
+                    <h5 class="text-[10px] font-bold uppercase tracking-wider text-slate-500">PEMERINTAH PROVINSI MALUKU UTARA</h5>
+                    <h2 class="text-lg font-black uppercase tracking-wide text-slate-900 leading-tight">DINAS PENDIDIKAN DAN KEBUDAYAAN</h2>
+                    <h1 class="text-xl font-extrabold uppercase tracking-widest text-slate-900">SMA NEGERI 9 HALMAHERA BARAT</h1>
+                    <p class="text-[9px] text-slate-500 mt-1 font-medium">Alamat: Jl. Poros Jailolo-Ibu, Kec. Jailolo, Kabupaten Halmahera Barat, Maluku Utara</p>
+                    <p class="text-[9px] text-slate-500 font-medium">Email: smanegeri9halbar@gmail.sch.id | Kode Pos: 97752</p>
+                </div>
+
+                <!-- Judul Dokumen -->
+                <div class="text-center mb-6">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-800 underline">MEMO RAPAT INTERNAL PERPUSTAKAAN</h3>
+                    <p class="text-[10px] text-slate-500 font-bold mt-1" id="print-memo-no">No: 421.3/SMAN9-HB/MEMO/2026/01</p>
+                </div>
+
+                <!-- Informasi Identitas Memo -->
+                <div class="grid grid-cols-2 gap-4 text-[11px] border border-slate-200 rounded-2xl p-4 mb-6 bg-slate-50 font-medium">
+                    <div>
+                        <p class="font-bold text-slate-400 uppercase tracking-wider text-[9px]">Perihal Acara:</p>
+                        <p class="font-extrabold text-slate-800 text-xs" id="print-memo-title">-</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-400 uppercase tracking-wider text-[9px]">Pembuat / Notulis:</p>
+                        <p class="font-bold text-slate-800 text-xs" id="print-memo-author">-</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-400 uppercase tracking-wider text-[9px]">Hari / Tanggal:</p>
+                        <p class="font-bold text-slate-800 text-xs" id="print-memo-date">-</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-400 uppercase tracking-wider text-[9px]">Waktu & Ruangan:</p>
+                        <p class="font-bold text-slate-800 text-xs" id="print-memo-loc-time">-</p>
+                    </div>
+                </div>
+
+                <!-- Isi Agenda Memo -->
+                <div class="space-y-3 font-medium">
+                    <h4 class="text-[10px] font-black text-slate-900 uppercase tracking-wider border-b pb-1">Hasil Keputusan Rapat:</h4>
+                    <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed" id="print-memo-content">
+                        Memuat poin-poin keputusan...
+                    </p>
+                </div>
+
+                <!-- Ruang Tanda Tangan -->
+                <div class="mt-12 flex justify-end">
+                    <div class="text-center text-[11px] font-medium">
+                        <p>Jailolo, <span id="print-memo-curr-date">15 Juli 2026</span></p>
+                        <p class="mt-1">Kepala Perpustakaan,</p>
+                        <div class="h-14 flex items-center justify-center">
+                            <span class="text-[9px] text-slate-400 italic border border-dashed border-slate-200 px-3 py-1 rounded-lg">Verifikasi Sistem Digital</span>
+                        </div>
+                        <p class="font-black text-slate-800 underline" id="print-memo-sign-name">Ahmad Yani, S.I.Pust.</p>
+                        <p class="text-[9px] text-slate-400">NIP. 19840211 201101 1 003</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Custom Confirm Dialog (Menjaga UX Tanpa Alert/Confirm Windows) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl p-6 text-center border border-slate-100 transform transition-all">
+            <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center text-xl mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="font-black text-slate-800 text-sm uppercase tracking-wider mb-2">Hapus Arsip Permanen?</h4>
+            <p class="text-xs text-slate-500 font-medium leading-relaxed mb-6" id="confirm-modal-text">Apakah Anda yakin ingin menghapus arsip surat/memo ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex items-center gap-3">
+                <button onclick="closeConfirmModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">Batal</button>
+                <button id="btn-confirm-execute" class="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logika Frontend, Integrasi LocalStorage, Simulasi Google Sheets & Kearsipan -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Database Cloud (Menggunakan Fallback LocalStorage untuk No-Code Independen)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'arsip-perpus-sman9halbar';
+        let firebaseConfig = null;
+        try {
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        } catch(e) {
+            console.error("Firebase tidak terkonfigurasi, beralih ke Mode Penyimpanan Lokal Mandiri:", e);
+        }
+
+        let app, db, auth;
+        let isFirebaseActive = false;
+        let localData = {
+            surat_masuk: [],
+            surat_keluar: [],
+            memo_rapat: []
+        };
+        let isAdmin = false;
+        let selectedFileBase64 = null;
+        let selectedFileName = null;
+        let selectedFileMime = null;
+        let trafficChartInstance = null;
+        let activeSpreadsheetSource = 'surat_masuk'; // Default spreadsheet source
+
+        // Data Contoh Realistis dari SMAN 9 Halmahera Barat
+        const DEMO_SURAT_MASUK = [
+            {
+                id: "sm-1",
+                no_surat: "421.3/901/SMAN.09/HB/VI/2026",
+                source_dest: "Dinas Pendidikan Pemuda & Olahraga Malut",
+                priority: "Penting",
+                subject: "Pemberitahuan Akreditasi Perpustakaan Sekolah Regional Halbar",
+                date: "2026-06-15",
+                action_date: "2026-06-16",
+                notes: "Tim Akreditasi Sekolah segera mengumpulkan bukti fisik koleksi buku fiksi.",
+                fileName: "Surat_Akreditasi_DIKPORA.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            },
+            {
+                id: "sm-2",
+                no_surat: "800/102/KCD-HALBAR/VI/2026",
+                source_dest: "Kantor Cabang Dinas Halmahera Barat",
+                priority: "Biasa",
+                subject: "Permohonan Pengiriman Pustakawan untuk Bimtek Literasi Digital",
+                date: "2026-06-25",
+                action_date: "2026-06-27",
+                notes: "Delegasikan staf Ibu Rina Astuti untuk mengikuti bimtek di Jailolo.",
+                fileName: "Bimtek_Literasi_Digital.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            },
+            {
+                id: "sm-3",
+                no_surat: "010/LP-KOMITE/VII/2026",
+                source_dest: "Komite Sekolah SMAN 9 Halbar",
+                priority: "Rahasia",
+                subject: "Laporan Anggaran Pengadaan Sarana AC Ruang Baca Perpustakaan",
+                date: "2026-07-02",
+                action_date: "2026-07-03",
+                notes: "Persetujuan pemasangan 2 unit AC baru guna meningkatkan kenyamanan siswa.",
+                fileName: "Laporan_Dana_Komite_Sarpras.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            }
+        ];
+
+        const DEMO_SURAT_KELUAR = [
+            {
+                id: "sk-1",
+                no_surat: "421.3/122/SMAN.09/HB/VII/2026",
+                source_dest: "Kepala Dinas Perpustakaan Kabupaten Halmahera Barat",
+                priority: "Penting",
+                subject: "Permohonan Hibah Buku Bacaan & Alat Peraga Literasi",
+                date: "2026-07-05",
+                action_date: "2026-07-05",
+                notes: "Berkas diserahkan langsung oleh perwakilan pustakawan sekolah.",
+                fileName: "Permohonan_Hibah_Buku.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            },
+            {
+                id: "sk-2",
+                no_surat: "005/134/SMAN.09/HB/VII/2026",
+                source_dest: "Seluruh Wali Kelas X & XI SMAN 9 Halbar",
+                priority: "Biasa",
+                subject: "Undangan Sosialisasi Kartu Anggota Perpustakaan Digital Baru",
+                date: "2026-07-10",
+                action_date: "2026-07-10",
+                notes: "Wajib dihadiri seluruh perwakilan kelas.",
+                fileName: "Surat_Undangan_Sosialisasi_Kartu.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            }
+        ];
+
+        const DEMO_MEMO_RAPAT = [
+            {
+                id: "memo-1",
+                title: "Persiapan Lomba Pojok Literasi Antar Kelas SMAN 9 Halbar",
+                date: "2026-07-08",
+                time: "09:00 WIT - Selesai",
+                location: "Ruang Rapat Utama Sekolah",
+                author: "Ahmad Yani, S.I.Pust. (Kepala Perpustakaan)",
+                content: "Hasil Kesepakatan Rapat:\n1. Lomba akan diselenggarakan pada akhir bulan Agustus dalam rangka menyambut Bulan Bahasa.\n2. Anggaran pojok baca disubsidi oleh dana BOS senilai Rp 500.000 per kelas.\n3. Juri eksternal akan mengundang pengawas sekolah cabang dinas.",
+                fileName: "Rencana_Anggaran_Pojok_Literasi.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            },
+            {
+                id: "memo-2",
+                title: "Pemilihan Duta Literasi Siswa Tahun Ajaran 2026/2027",
+                date: "2026-07-12",
+                time: "11:00 WIT - 13:00 WIT",
+                location: "Ruang Baca Perpustakaan SMAN 9 Halbar",
+                author: "Ibu Nurul Huda, S.Pd. (Pembina Kesiswaan)",
+                content: "Hasil Keputusan:\n1. Setiap kelas X wajib mendaftarkan 1 kandidat terbaik.\n2. Seleksi mencakup tes pembuatan resensi buku fiksi dan wawancara kecakapan umum.\n3. Pengukuhan Duta Literasi akan dihadiri oleh Kepala Cabang Dinas Pendidikan.",
+                fileName: "Kriteria_Seleksi_Duta_Literasi.pdf",
+                fileData: null,
+                fileMime: "application/pdf"
+            }
+        ];
+
+        // Memulai Layanan Basis Data Kearsipan
+        async function initDatabase() {
+            if (firebaseConfig && firebaseConfig.apiKey) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+                    await signInAnonymously(auth);
+
+                    isFirebaseActive = true;
+                    setupCloudListeners();
+                    showToast("Database Sekolah Aktif & Sinkron", "success");
+                } catch(e) {
+                    console.error("Gagal menyambung ke Cloud, beralih ke Mode Lokal:", e);
+                    setupLocalData();
+                }
+            } else {
+                setupLocalData();
+            }
+        }
+
+        // Pendengar Data Real-Time Firebase
+        function setupCloudListeners() {
+            const rootCol = ['surat_masuk', 'surat_keluar', 'memo_rapat'];
+            rootCol.forEach(colName => {
+                const pathRef = collection(db, 'artifacts', appId, 'public', 'data', colName);
+                onSnapshot(pathRef, (snap) => {
+                    const temp = [];
+                    snap.forEach(docSnap => {
+                        temp.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    
+                    if (colName === 'surat_masuk') localData.surat_masuk = temp.length > 0 ? temp : DEMO_SURAT_MASUK;
+                    else if (colName === 'surat_keluar') localData.surat_keluar = temp.length > 0 ? temp : DEMO_SURAT_KELUAR;
+                    else if (colName === 'memo_rapat') localData.memo_rapat = temp.length > 0 ? temp : DEMO_MEMO_RAPAT;
+                    
+                    updateGlobalView();
+                });
+            });
+        }
+
+        // Setup Basis Data Cadangan (No-Code Offline Mode)
+        function setupLocalData() {
+            const sm = localStorage.getItem('sman9_surat_masuk');
+            const sk = localStorage.getItem('sman9_surat_keluar');
+            const mr = localStorage.getItem('sman9_memo_rapat');
+
+            localData.surat_masuk = sm ? JSON.parse(sm) : DEMO_SURAT_MASUK;
+            localData.surat_keluar = sk ? JSON.parse(sk) : DEMO_SURAT_KELUAR;
+            localData.memo_rapat = mr ? JSON.parse(mr) : DEMO_MEMO_RAPAT;
+
+            if (!sm) {
+                localStorage.setItem('sman9_surat_masuk', JSON.stringify(localData.surat_masuk));
+                localStorage.setItem('sman9_surat_keluar', JSON.stringify(localData.surat_keluar));
+                localStorage.setItem('sman9_memo_rapat', JSON.stringify(localData.memo_rapat));
+            }
+            updateGlobalView();
+        }
+
+        // Refresh Semua Tampilan Portal
+        function updateGlobalView() {
+            renderDashboardStats();
+            renderRecentActivity();
+            window.renderSuratMasukTable();
+            window.renderSuratKeluarTable();
+            window.renderMemoGrid();
+            renderTrafficChart();
+            renderSpreadsheetGrid();
+        }
+
+        // Penghitung Jumlah Berkas di Dasbor
+        function renderDashboardStats() {
+            document.getElementById('stat-surat-masuk').innerText = localData.surat_masuk.length;
+            document.getElementById('stat-surat-keluar').innerText = localData.surat_keluar.length;
+            document.getElementById('stat-memo-rapat').innerText = localData.memo_rapat.length;
+        }
+
+        // Render Baris Riwayat Terbaru
+        function renderRecentActivity() {
+            const body = document.getElementById('dashboard-recent-body');
+            body.innerHTML = '';
+
+            const merged = [
+                ...localData.surat_masuk.map(item => ({ ...item, type: 'Masuk' })),
+                ...localData.surat_keluar.map(item => ({ ...item, type: 'Keluar' })),
+                ...localData.memo_rapat.map(item => ({ ...item, type: 'Memo', subject: item.title, action_date: item.date }))
+            ].sort((a, b) => new Date(b.action_date || b.date) - new Date(a.action_date || a.date)).slice(0, 5);
+
+            if (merged.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400 font-bold">Belum ada pembaruan data kearsipan.</td></tr>`;
+                return;
+            }
+
+            merged.forEach(item => {
+                let badge = "bg-blue-50 text-blue-700 border border-blue-100";
+                if (item.type === 'Keluar') badge = "bg-emerald-50 text-emerald-700 border border-emerald-100";
+                else if (item.type === 'Memo') badge = "bg-purple-50 text-purple-700 border border-purple-100";
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition duration-150";
+                tr.innerHTML = `
+                    <td class="py-3 font-bold"><span class="px-2.5 py-1 rounded-full text-[9px] ${badge}">${item.type}</span></td>
+                    <td class="py-3 text-slate-800 font-bold">${item.no_surat || 'MEMO RAPAT'}</td>
+                    <td class="py-3 text-slate-600 truncate max-w-xs font-semibold">${item.subject}</td>
+                    <td class="py-3 text-slate-500 text-[11px]">${formatIndoDate(item.action_date || item.date)}</td>
+                    <td class="py-3 text-right">
+                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg font-black uppercase">Tersimpan</span>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // Pembuatan Grafik Arus Surat & Memo
+        function renderTrafficChart() {
+            const ctx = document.getElementById('trafficChart').getContext('2d');
+            if (trafficChartInstance) {
+                trafficChartInstance.destroy();
+            }
+
+            // Simulasi grafik bulanan
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'];
+            const dataMasuk = [4, 7, 12, 9, 14, localData.surat_masuk.length, localData.surat_masuk.length + 1];
+            const dataKeluar = [2, 5, 8, 4, 11, localData.surat_keluar.length, localData.surat_keluar.length + 2];
+
+            trafficChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Surat Masuk',
+                            data: dataMasuk,
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.03)',
+                            tension: 0.35,
+                            fill: true,
+                            borderWidth: 2.5
+                        },
+                        {
+                            label: 'Surat Keluar',
+                            data: dataKeluar,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.03)',
+                            tension: 0.35,
+                            fill: true,
+                            borderWidth: 2.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { family: 'Inter', size: 10, weight: 'bold' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter', size: 9, weight: 'bold' } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 9, weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Surat Masuk
+        window.renderSuratMasukTable = function(customList = null) {
+            const target = customList || localData.surat_masuk;
+            const body = document.getElementById('surat-masuk-table-body');
+            const empty = document.getElementById('surat-masuk-empty');
+            body.innerHTML = '';
+
+            if (target.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            target.forEach(item => {
+                let badgeColor = "bg-slate-100 text-slate-700";
+                if (item.priority === "Penting") badgeColor = "bg-red-50 text-red-600 border border-red-100";
+                else if (item.priority === "Rahasia") badgeColor = "bg-indigo-50 text-indigo-700 border border-indigo-100";
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition duration-150";
+                tr.innerHTML = `
+                    <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">${item.priority}</span></td>
+                    <td class="p-4 font-black text-slate-800">${item.no_surat}</td>
+                    <td class="p-4 font-bold text-slate-700">${item.source_dest}</td>
+                    <td class="p-4 text-slate-600">
+                        <div class="font-extrabold text-slate-800">${item.subject}</div>
+                        <div class="text-[10px] text-slate-400 mt-1 italic max-w-sm truncate">${item.notes || '-'}</div>
+                    </td>
+                    <td class="p-4 text-slate-500 whitespace-nowrap">${formatIndoDate(item.action_date)}</td>
+                    <td class="p-4 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="downloadRealFile('${item.id}', 'masuk')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition flex items-center gap-1" title="Unduh File">
+                                <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
+                                <span class="text-[9px] font-bold truncate max-w-[80px]">${item.fileName || 'Arsip.pdf'}</span>
+                            </button>
+                            <button onclick="openEditDocModal('${item.id}', 'masuk')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Ubah">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="triggerDeleteDoc('${item.id}', 'masuk')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // Render Surat Keluar
+        window.renderSuratKeluarTable = function(customList = null) {
+            const target = customList || localData.surat_keluar;
+            const body = document.getElementById('surat-keluar-table-body');
+            const empty = document.getElementById('surat-keluar-empty');
+            body.innerHTML = '';
+
+            if (target.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            target.forEach(item => {
+                let badgeColor = "bg-slate-100 text-slate-700";
+                if (item.priority === "Penting") badgeColor = "bg-red-50 text-red-600 border border-red-100";
+                else if (item.priority === "Rahasia") badgeColor = "bg-indigo-50 text-indigo-700 border border-indigo-100";
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition duration-150";
+                tr.innerHTML = `
+                    <td class="p-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeColor}">${item.priority}</span></td>
+                    <td class="p-4 font-black text-slate-800">${item.no_surat}</td>
+                    <td class="p-4 font-bold text-slate-700">${item.source_dest}</td>
+                    <td class="p-4 text-slate-600">
+                        <div class="font-extrabold text-slate-800">${item.subject}</div>
+                        <div class="text-[10px] text-slate-400 mt-1 italic max-w-sm truncate">${item.notes || '-'}</div>
+                    </td>
+                    <td class="p-4 text-slate-500 whitespace-nowrap">${formatIndoDate(item.date)}</td>
+                    <td class="p-4 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="downloadRealFile('${item.id}', 'keluar')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition flex items-center gap-1" title="Unduh File">
+                                <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
+                                <span class="text-[9px] font-bold truncate max-w-[80px]">${item.fileName || 'Arsip.pdf'}</span>
+                            </button>
+                            <button onclick="openEditDocModal('${item.id}', 'keluar')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Ubah">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="triggerDeleteDoc('${item.id}', 'keluar')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // Render Memo Rapat
+        window.renderMemoGrid = function(customList = null) {
+            const target = customList || localData.memo_rapat;
+            const grid = document.getElementById('memo-grid');
+            const empty = document.getElementById('memo-empty');
+            grid.innerHTML = '';
+
+            if (target.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            target.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between hover:shadow-md transition duration-200 relative";
+                
+                // Cek ketersediaan lampiran asli
+                let attachmentBtn = '';
+                if (item.fileName) {
+                    attachmentBtn = `
+                        <button onclick="downloadRealFile('${item.id}', 'memo')" class="mt-2.5 w-full bg-slate-50 hover:bg-slate-100 text-indigo-950 px-3 py-1.5 rounded-xl text-[10px] font-black border border-dashed border-indigo-200/60 transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-paperclip text-indigo-500"></i> Unduh Lampiran Berkas Rapat
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-3">
+                            <span class="text-[9px] bg-slate-100 text-slate-600 font-extrabold px-2 py-1 rounded-full"><i class="fa-regular fa-clock mr-1"></i>${item.time}</span>
+                            <span class="text-[9px] bg-indigo-50 text-indigo-700 font-extrabold px-2 py-1 rounded-full max-w-[130px] truncate"><i class="fa-solid fa-location-dot mr-1"></i>${item.location}</span>
+                        </div>
+                        <h4 class="font-black text-slate-800 text-xs sm:text-sm leading-snug cursor-pointer hover:text-indigo-600 transition" onclick="openPrintPreview('${item.id}')">${item.title}</h4>
+                        <p class="text-[11px] text-slate-500 mt-2 line-clamp-4 whitespace-pre-wrap leading-relaxed">${item.content}</p>
+                        ${attachmentBtn}
+                    </div>
+
+                    <div class="border-t border-slate-100 mt-4 pt-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center font-black text-slate-700 text-[9px] uppercase">
+                                ${item.author.substring(0,2)}
+                            </div>
+                            <div>
+                                <p class="text-[8px] text-slate-400 font-bold uppercase">Rilis Oleh:</p>
+                                <p class="text-[10px] text-slate-700 font-black truncate max-w-[110px]" title="${item.author}">${item.author}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5">
+                            <button onclick="openPrintPreview('${item.id}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition text-[10px] font-black flex items-center gap-1">
+                                <i class="fa-solid fa-print"></i> Detail
+                            </button>
+                            <button onclick="openEditMemoModal('${item.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Ubah">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="triggerDeleteMemo('${item.id}')" class="admin-only ${isAdmin ? '' : 'hidden'} p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Fungsi Unduh Berkas Asli (Mendukung unduhan base64 atau teks resmi otomatis)
+        window.downloadRealFile = function(id, type) {
+            const dataList = type === 'masuk' ? localData.surat_masuk : (type === 'keluar' ? localData.surat_keluar : localData.memo_rapat);
+            const item = dataList.find(x => x.id === id);
+            if (!item) {
+                showToast("Berkas tidak ditemukan", "error");
+                return;
+            }
+
+            // Jika berkas asli diunggah dalam format Base64
+            if (item.fileData && item.fileData.startsWith('data:')) {
+                const link = document.createElement('a');
+                link.href = item.fileData;
+                link.download = item.fileName || `Arsip_Digital_SMAN9_${id}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("File berhasil diunduh!", "success");
+            } else {
+                // Fallback: Membuat draf surat/memo dinamis bermaterai resmi sekolah jika data demo bawaan diunduh
+                let templateText = `---------------------------------------------------------\n`;
+                templateText += `     SMA NEGERI 9 HALMAHERA BARAT - ARSIP DIGITAL\n`;
+                templateText += `---------------------------------------------------------\n\n`;
+                templateText += `BERKAS RESMI: ${item.fileName || 'Arsip_Perpustakaan.txt'}\n`;
+                templateText += `TANGGAL ARSIP: ${item.action_date || item.date || '-'}\n\n`;
+                if (type === 'masuk' || type === 'keluar') {
+                    templateText += `NOMOR REGISTRASI: ${item.no_surat}\n`;
+                    templateText += `INSTANSI ASAL/TUJUAN: ${item.source_dest}\n`;
+                    templateText += `KLASIFIKASI: ${item.priority}\n`;
+                    templateText += `PERIHAL UTAMA: ${item.subject}\n`;
+                    templateText += `CATATAN DISPOSISI: ${item.notes || 'Tidak ada catatan khusus.'}\n`;
+                } else {
+                    templateText += `TOPIK RAPAT: ${item.title}\n`;
+                    templateText += `PIMPINAN: ${item.author}\n`;
+                    templateText += `WAKTU/TEMPAT: ${item.time} / ${item.location}\n\n`;
+                    templateText += `HASIL KEPUTUSAN:\n${item.content}\n`;
+                }
+                templateText += `\n\n---------------------------------------------------------\n`;
+                templateText += `Dokumen ini diverifikasi secara sah melalui sistem E-Arsip Perpustakaan SMAN 9 Halbar`;
+
+                const blob = new Blob([templateText], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = (item.fileName ? item.fileName.replace('.pdf', '.txt') : `Arsip_Resmi_SMAN9_${id}.txt`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast("Draft arsip resmi berhasil dibuat & diunduh!", "info");
+            }
+        }
+
+        // Menentukan Sumber Spreadsheet
+        window.switchSpreadsheetSource = function(sourceName) {
+            activeSpreadsheetSource = sourceName;
+            
+            // Perbarui gaya tombol selector spreadsheet
+            ['masuk', 'keluar', 'memo'].forEach(btnKey => {
+                const btn = document.getElementById(`btn-source-${btnKey}`);
+                if ((btnKey === 'masuk' && sourceName === 'surat_masuk') ||
+                    (btnKey === 'keluar' && sourceName === 'surat_keluar') ||
+                    (btnKey === 'memo' && sourceName === 'memo_rapat')) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-black transition-all bg-purple-50 text-purple-700 border border-purple-200";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:bg-slate-50";
+                }
+            });
+
+            renderSpreadsheetGrid();
+        }
+
+        // Render Baris Kolom ala Excel/Google Sheets
+        function renderSpreadsheetGrid() {
+            const headerRow = document.getElementById('spreadsheet-header-row');
+            const body = document.getElementById('spreadsheet-body');
+            const dataList = localData[activeSpreadsheetSource];
+            
+            headerRow.innerHTML = '';
+            body.innerHTML = '';
+
+            document.getElementById('spreadsheet-status').innerText = `Total Baris: ${dataList.length} data`;
+
+            // Atur Header Berdasarkan Sumber Tabel
+            let columns = [];
+            if (activeSpreadsheetSource === 'surat_masuk' || activeSpreadsheetSource === 'surat_keluar') {
+                columns = [
+                    { key: 'no_surat', label: 'Nomor Surat' },
+                    { key: 'source_dest', label: activeSpreadsheetSource === 'surat_masuk' ? 'Pengirim' : 'Penerima' },
+                    { key: 'priority', label: 'Prioritas' },
+                    { key: 'subject', label: 'Perihal' },
+                    { key: 'date', label: 'Tgl Surat' },
+                    { key: 'action_date', label: 'Tgl Arsip' }
+                ];
+            } else {
+                columns = [
+                    { key: 'title', label: 'Topik Rapat' },
+                    { key: 'date', label: 'Tanggal' },
+                    { key: 'time', label: 'Waktu' },
+                    { key: 'location', label: 'Tempat' },
+                    { key: 'author', label: 'Pimpinan' },
+                    { key: 'content', label: 'Isi / Kesepakatan' }
+                ];
+            }
+
+            // Tambah Kolom Aksi
+            columns.push({ key: 'action', label: 'Opsi' });
+
+            // Render Header Kolom
+            columns.forEach(col => {
+                const th = document.createElement('th');
+                th.className = "p-3 font-extrabold text-[10px]";
+                th.innerText = col.label;
+                headerRow.appendChild(th);
+            });
+
+            // Render Sel Isi Data Spreadsheet (Mendukung Klik untuk Ubah)
+            dataList.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-all font-semibold";
+                
+                columns.forEach(col => {
+                    const td = document.createElement('td');
+                    td.className = "p-2 border border-slate-100 text-[11px] min-w-[120px] max-w-[250px] overflow-hidden truncate";
+                    
+                    if (col.key === 'action') {
+                        td.className = "p-2 border border-slate-100 text-center min-w-[60px]";
+                        td.innerHTML = `
+                            <button onclick="deleteSpreadsheetRow(${rowIndex})" class="p-1 text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus Baris">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        `;
+                    } else {
+                        // Atur element Input agar bisa langsung diedit tanpa coding (No-Code Grid)
+                        const val = row[col.key] || '';
+                        td.innerHTML = `
+                            <input type="text" value="${val}" 
+                                onchange="updateSpreadsheetCell('${activeSpreadsheetSource}', ${rowIndex}, '${col.key}', this.value)"
+                                class="w-full bg-transparent focus:bg-white focus:ring-1 focus:ring-purple-400 border-none rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800 transition">
+                        `;
+                    }
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+        }
+
+        // Perbarui Sel Spesifik di Spreadsheet Virtual
+        window.updateSpreadsheetCell = function(source, rowIndex, key, value) {
+            localData[source][rowIndex][key] = value;
+            showToast(`Mengubah sel baris ke-${rowIndex + 1}`, "info");
+        }
+
+        // Tambah Baris Baru Secara Cepat
+        window.addNewRowToSpreadsheet = function() {
+            const template = {};
+            if (activeSpreadsheetSource === 'surat_masuk' || activeSpreadsheetSource === 'surat_keluar') {
+                template.id = "local-" + Date.now();
+                template.no_surat = "TULIS NOMOR BARU";
+                template.source_dest = "NAMA INSTANSI";
+                template.priority = "Biasa";
+                template.subject = "PERIHAL BARU";
+                template.date = new Date().toISOString().slice(0, 10);
+                template.action_date = new Date().toISOString().slice(0, 10);
+                template.notes = "";
+                template.fileName = "Arsip_Upload_Darat.pdf";
+                template.fileData = null;
+            } else {
+                template.id = "memo-" + Date.now();
+                template.title = "NAMA RAPAT BARU";
+                template.date = new Date().toISOString().slice(0, 10);
+                template.time = "09:00 WIT - Selesai";
+                template.location = "Ruang Rapat Perpus";
+                template.author = "Ahmad Yani";
+                template.content = "TULIS KEPUTUSAN DISINI";
+                template.fileName = "Berkas_Notulensi.pdf";
+                template.fileData = null;
+            }
+
+            localData[activeSpreadsheetSource].push(template);
+            renderSpreadsheetGrid();
+            showToast("Baris kosong baru telah ditambahkan ke bawah!", "success");
+        }
+
+        // Hapus Baris Spreadsheet Virtual
+        window.deleteSpreadsheetRow = function(rowIndex) {
+            localData[activeSpreadsheetSource].splice(rowIndex, 1);
+            renderSpreadsheetGrid();
+            showToast("Baris berhasil dihapus", "info");
+        }
+
+        // Menyimpan Permanen Perubahan Spreadsheet Virtual ke Database (No-Code Sync)
+        window.saveSpreadsheetChanges = async function() {
+            const list = localData[activeSpreadsheetSource];
+            const targetCollection = activeSpreadsheetSource;
+
+            if (isFirebaseActive) {
+                try {
+                    // Update ke Cloud
+                    for (const item of list) {
+                        const docId = item.id || crypto.randomUUID();
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', targetCollection, docId);
+                        await setDoc(docRef, item);
+                    }
+                    showToast("Seluruh tabel tersinkronisasi ke Database Cloud!", "success");
+                } catch(e) {
+                    console.error("Gagal simpan ke cloud, amankan secara lokal:", e);
+                    saveAllToLocalCache();
+                }
+            } else {
+                saveAllToLocalCache();
+            }
+        }
+
+        function saveAllToLocalCache() {
+            localStorage.setItem('sman9_surat_masuk', JSON.stringify(localData.surat_masuk));
+            localStorage.setItem('sman9_surat_keluar', JSON.stringify(localData.surat_keluar));
+            localStorage.setItem('sman9_memo_rapat', JSON.stringify(localData.memo_rapat));
+            showToast("Tabel No-Code Disimpan Aman di Memori Browser!", "success");
+            updateGlobalView();
+        }
+
+        // Impor Excel / CSV Tanpa Kode
+        window.triggerImportCSV = function() {
+            document.getElementById('nocode-import-file').click();
+        }
+
+        window.handleImportCSV = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const rows = text.split('\n');
+                
+                if (rows.length < 2) {
+                    showToast("File CSV kosong atau tidak valid", "error");
+                    return;
+                }
+
+                // Parser CSV Sederhana
+                const headerLine = rows[0].replace(/"/g, '').split(',');
+                const importedData = [];
+
+                for (let i = 1; i < rows.length; i++) {
+                    if (rows[i].trim() === '') continue;
+                    const values = rows[i].replace(/"/g, '').split(',');
+                    const entry = { id: "csv-" + Date.now() + "-" + i };
+                    
+                    headerLine.forEach((header, index) => {
+                        const cleanHeader = header.trim().toLowerCase();
+                        let mappedKey = cleanHeader;
+                        if (cleanHeader === 'nomor surat' || cleanHeader === 'no_surat') mappedKey = 'no_surat';
+                        if (cleanHeader === 'pengirim' || cleanHeader === 'penerima' || cleanHeader === 'asal' || cleanHeader === 'tujuan') mappedKey = 'source_dest';
+                        if (cleanHeader === 'perihal' || cleanHeader === 'subjek') mappedKey = 'subject';
+                        if (cleanHeader === 'prioritas' || cleanHeader === 'klasifikasi') mappedKey = 'priority';
+                        if (cleanHeader === 'tanggal') mappedKey = 'date';
+                        
+                        entry[mappedKey] = values[index] ? values[index].trim() : '';
+                    });
+
+                    // Set Default Opsional
+                    if (!entry.no_surat) entry.no_surat = "REG-" + Math.floor(Math.random() * 1000) + "/SMAN9";
+                    if (!entry.priority) entry.priority = "Biasa";
+                    if (!entry.date) entry.date = new Date().toISOString().slice(0, 10);
+                    if (!entry.action_date) entry.action_date = entry.date;
+                    entry.fileName = "Impor_Manual.csv";
+                    entry.fileData = null;
+
+                    importedData.push(entry);
+                }
+
+                localData[activeSpreadsheetSource] = [...localData[activeSpreadsheetSource], ...importedData];
+                saveAllToLocalCache();
+                showToast(`Berhasil mengimpor ${importedData.length} baris data baru!`, "success");
+            };
+            reader.readAsText(file);
+        }
+
+        // Filter Pencarian Surat Masuk
+        window.filterSuratMasuk = function() {
+            const query = document.getElementById('search-surat-masuk').value.toLowerCase();
+            const filtered = localData.surat_masuk.filter(item => 
+                item.no_surat.toLowerCase().includes(query) ||
+                item.source_dest.toLowerCase().includes(query) ||
+                item.subject.toLowerCase().includes(query) ||
+                (item.notes && item.notes.toLowerCase().includes(query))
+            );
+            window.renderSuratMasukTable(filtered);
+        }
+
+        // Filter Pencarian Surat Keluar
+        window.filterSuratKeluar = function() {
+            const query = document.getElementById('search-surat-keluar').value.toLowerCase();
+            const filtered = localData.surat_keluar.filter(item => 
+                item.no_surat.toLowerCase().includes(query) ||
+                item.source_dest.toLowerCase().includes(query) ||
+                item.subject.toLowerCase().includes(query) ||
+                (item.notes && item.notes.toLowerCase().includes(query))
+            );
+            window.renderSuratKeluarTable(filtered);
+        }
+
+        // Filter Pencarian Memo
+        window.filterMemo = function() {
+            const query = document.getElementById('search-memo').value.toLowerCase();
+            const filtered = localData.memo_rapat.filter(item => 
+                item.title.toLowerCase().includes(query) ||
+                item.author.toLowerCase().includes(query) ||
+                item.content.toLowerCase().includes(query)
+            );
+            window.renderMemoGrid(filtered);
+        }
+
+        // Pindah Tab / Navigasi
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            // Set tombol aktif
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-900', 'text-white');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-900', 'text-white');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Atur Judul di Header Atas
+            const titles = {
+                'dashboard': 'Dashboard Ringkasan Sekolah',
+                'surat-masuk': 'Arsip Surat Masuk SMAN 9 Halbar',
+                'surat-keluar': 'Arsip Surat Keluar SMAN 9 Halbar',
+                'memo-rapat': 'Memo & Notulen Rapat Internal Guru',
+                'nocode-center': 'Pusat No-Code & Editor Spreadsheet'
+            };
+            document.getElementById('header-title').innerText = titles[tabName] || 'Arsip Digital';
+
+            // Sembunyikan otomatis di mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+            }
+        }
+
+        // Modal Sandi Akses Admin
+        window.openLoginModal = function() {
+            if (isAdmin) {
+                isAdmin = false;
+                document.getElementById('role-text').innerText = "Tamu (Publik)";
+                document.getElementById('btn-login-trigger').innerText = "Masuk";
+                document.getElementById('user-avatar').innerText = "T";
+                document.getElementById('user-avatar').className = "w-9 h-9 rounded-full bg-indigo-700 flex items-center justify-center text-amber-400 font-bold text-xs";
+                
+                document.querySelectorAll('.admin-only').forEach(btn => btn.classList.add('hidden'));
+                showToast("Keluar dari Mode Kelola", "info");
+                updateGlobalView();
+                return;
+            }
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        window.closeLoginModal = function() {
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('admin-password').value = '';
+        }
+
+        window.attemptLogin = function() {
+            const password = document.getElementById('admin-password').value;
+            // Sandi dikhususkan untuk SMAN 9 Halmahera Barat
+            if (password === "admin9" || password === "123") {
+                isAdmin = true;
+                document.getElementById('role-text').innerText = "Kepala Perpus";
+                document.getElementById('btn-login-trigger').innerText = "Keluar";
+                document.getElementById('user-avatar').innerText = "KP";
+                document.getElementById('user-avatar').className = "w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center text-indigo-950 font-bold text-xs shadow-md";
+                
+                document.querySelectorAll('.admin-only').forEach(btn => btn.classList.remove('hidden'));
+                closeLoginModal();
+                showToast("Otorisasi Kepala Perpustakaan Berhasil!", "success");
+                updateGlobalView();
+            } else {
+                showToast("Sandi verifikasi salah, silakan coba kembali", "error");
+            }
+        }
+
+        // Simpan Form Surat
+        window.saveDocument = async function() {
+            const id = document.getElementById('doc-id').value;
+            const type = document.getElementById('doc-type').value;
+            const no_surat = document.getElementById('doc-no').value;
+            const source_dest = document.getElementById('doc-source-dest').value;
+            const priority = document.getElementById('doc-priority').value;
+            const subject = document.getElementById('doc-subject').value;
+            const date = document.getElementById('doc-date').value;
+            const action_date = document.getElementById('doc-action-date').value;
+            const notes = document.getElementById('doc-notes').value;
+
+            if (!no_surat || !source_dest || !subject || !date || !action_date) {
+                showToast("Wajib melengkapi bidang bertanda (*)", "error");
+                return;
+            }
+
+            const docPayload = {
+                no_surat,
+                source_dest,
+                priority,
+                subject,
+                date,
+                action_date,
+                notes,
+                fileName: selectedFileName || "Lampiran_Scan_Berkas.pdf",
+                fileData: selectedFileBase64 || null,
+                fileMime: selectedFileMime || "application/pdf"
+            };
+
+            const targetCollection = type === 'masuk' ? 'surat_masuk' : 'surat_keluar';
+
+            if (isFirebaseActive) {
+                try {
+                    const docId = id || crypto.randomUUID();
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', targetCollection, docId);
+                    await setDoc(docRef, docPayload);
+                    showToast("Berkas berhasil disimpan ke Database Cloud!", "success");
+                } catch(e) {
+                    console.error("Gagal simpan ke Firebase:", e);
+                    saveDocToLocal(type, id, docPayload);
+                }
+            } else {
+                saveDocToLocal(type, id, docPayload);
+            }
+            closeDocModal();
+        }
+
+        function saveDocToLocal(type, id, payload) {
+            const key = type === 'masuk' ? 'sman9_surat_masuk' : 'sman9_surat_keluar';
+            const dataList = type === 'masuk' ? localData.surat_masuk : localData.surat_keluar;
+
+            if (id) {
+                const index = dataList.findIndex(x => x.id === id);
+                if (index !== -1) {
+                    // Jika user tidak mengganti lampiran berkas biner baru, pertahankan data lama
+                    const previousData = dataList[index];
+                    payload.fileData = payload.fileData || previousData.fileData;
+                    payload.fileName = payload.fileData ? payload.fileName : previousData.fileName;
+                    payload.fileMime = payload.fileMime || previousData.fileMime;
+                    dataList[index] = { id, ...payload };
+                }
+            } else {
+                const newId = "local-" + Date.now();
+                dataList.push({ id: newId, ...payload });
+            }
+
+            localStorage.setItem(key, JSON.stringify(dataList));
+            showToast("Arsip Berhasil Disimpan", "success");
+            updateGlobalView();
+        }
+
+        // Buka Formulir Edit Surat
+        window.openEditDocModal = function(id, type) {
+            const dataList = type === 'masuk' ? localData.surat_masuk : localData.surat_keluar;
+            const docItem = dataList.find(x => x.id === id);
+            if (!docItem) return;
+
+            openAddModal(type);
+            document.getElementById('doc-modal-title').innerText = `Ubah Surat ${type === 'masuk' ? 'Masuk' : 'Keluar'}`;
+            document.getElementById('doc-id').value = id;
+            document.getElementById('doc-no').value = docItem.no_surat;
+            document.getElementById('doc-source-dest').value = docItem.source_dest;
+            document.getElementById('doc-priority').value = docItem.priority;
+            document.getElementById('doc-subject').value = docItem.subject;
+            document.getElementById('doc-date').value = docItem.date;
+            document.getElementById('doc-action-date').value = docItem.action_date;
+            document.getElementById('doc-notes').value = docItem.notes || '';
+            
+            if (docItem.fileName) {
+                document.getElementById('file-upload-status').innerText = `Berkas Terpasang: ${docItem.fileName}`;
+                document.getElementById('file-upload-status').className = "text-xs font-black text-indigo-600";
+            }
+        }
+
+        // Dialog Hapus Kustom
+        let pendingDeleteAction = null;
+
+        window.triggerDeleteDoc = function(id, type) {
+            document.getElementById('confirm-modal-text').innerText = `Apakah Anda yakin ingin menghapus berkas nomor ${id} secara permanen dari basis data sekolah?`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            
+            pendingDeleteAction = () => executeDeleteDoc(id, type);
+        }
+
+        window.triggerDeleteMemo = function(id) {
+            document.getElementById('confirm-modal-text').innerText = "Apakah Anda yakin ingin menghapus Memo Rapat ini?";
+            document.getElementById('confirm-modal').classList.remove('hidden');
+
+            pendingDeleteAction = () => executeDeleteMemo(id);
+        }
+
+        // Eksekusi Hapus Surat
+        async function executeDeleteDoc(id, type) {
+            const targetCollection = type === 'masuk' ? 'surat_masuk' : 'surat_keluar';
+            if (isFirebaseActive) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', targetCollection, id);
+                    await deleteDoc(docRef);
+                    showToast("Arsip berhasil dihapus", "success");
+                } catch(e) {
+                    deleteDocFromLocal(type, id);
+                }
+            } else {
+                deleteDocFromLocal(type, id);
+            }
+            closeConfirmModal();
+        }
+
+        function deleteDocFromLocal(type, id) {
+            const key = type === 'masuk' ? 'sman9_surat_masuk' : 'sman9_surat_keluar';
+            const dataList = type === 'masuk' ? localData.surat_masuk : localData.surat_keluar;
+            
+            const filtered = dataList.filter(x => x.id !== id);
+            if (type === 'masuk') localData.surat_masuk = filtered;
+            else localData.surat_keluar = filtered;
+
+            localStorage.setItem(key, JSON.stringify(filtered));
+            showToast("Arsip terhapus dari memori lokal", "info");
+            updateGlobalView();
+        }
+
+        // Simpan Form Memo Rapat
+        window.saveMemo = async function() {
+            const id = document.getElementById('memo-id').value;
+            const title = document.getElementById('memo-title').value;
+            const date = document.getElementById('memo-date').value;
+            const time = document.getElementById('memo-time').value;
+            const location = document.getElementById('memo-location').value;
+            const author = document.getElementById('memo-author').value;
+            const content = document.getElementById('memo-content').value;
+
+            if (!title || !date || !time || !location || !author || !content) {
+                showToast("Harap lengkapi semua isian memo", "error");
+                return;
+            }
+
+            const memoPayload = { 
+                title, 
+                date, 
+                time, 
+                location, 
+                author, 
+                content,
+                fileName: selectedFileName || null,
+                fileData: selectedFileBase64 || null,
+                fileMime: selectedFileMime || null
+            };
+
+            if (isFirebaseActive) {
+                try {
+                    const memoId = id || crypto.randomUUID();
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'memo_rapat', memoId);
+                    await setDoc(docRef, memoPayload);
+                    showToast("Memo rapat berhasil diterbitkan", "success");
+                } catch(e) {
+                    saveMemoToLocal(id, memoPayload);
+                }
+            } else {
+                saveMemoToLocal(id, memoPayload);
+            }
+            closeMemoModal();
+        }
+
+        function saveMemoToLocal(id, payload) {
+            if (id) {
+                const idx = localData.memo_rapat.findIndex(x => x.id === id);
+                if (idx !== -1) {
+                    const previousMemo = localData.memo_rapat[idx];
+                    payload.fileData = payload.fileData || previousMemo.fileData;
+                    payload.fileName = payload.fileData ? payload.fileName : previousMemo.fileName;
+                    payload.fileMime = payload.fileMime || previousMemo.fileMime;
+                    localData.memo_rapat[idx] = { id, ...payload };
+                }
+            } else {
+                const newId = "memo-local-" + Date.now();
+                localData.memo_rapat.push({ id: newId, ...payload });
+            }
+
+            localStorage.setItem('sman9_memo_rapat', JSON.stringify(localData.memo_rapat));
+            showToast("Memo berhasil diperbarui", "success");
+            updateGlobalView();
+        }
+
+        // Buka Edit Memo
+        window.openEditMemoModal = function(id) {
+            const item = localData.memo_rapat.find(x => x.id === id);
+            if (!item) return;
+
+            openAddModal('memo');
+            document.getElementById('memo-modal-title').innerText = "Ubah Detail Memo Rapat";
+            document.getElementById('memo-id').value = id;
+            document.getElementById('memo-title').value = item.title;
+            document.getElementById('memo-date').value = item.date;
+            document.getElementById('memo-time').value = item.time;
+            document.getElementById('memo-location').value = item.location;
+            document.getElementById('memo-author').value = item.author;
+            document.getElementById('memo-content').value = item.content;
+
+            if (item.fileName) {
+                document.getElementById('memo-file-status').innerText = `Berkas Terpasang: ${item.fileName}`;
+                document.getElementById('memo-file-status').className = "text-xs font-black text-indigo-600";
+            }
+        }
+
+        // Hapus Memo Rapat
+        async function executeDeleteMemo(id) {
+            if (isFirebaseActive) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'memo_rapat', id);
+                    await deleteDoc(docRef);
+                    showToast("Memo berhasil terhapus dari Cloud", "success");
+                } catch(e) {
+                    deleteMemoFromLocal(id);
+                }
+            } else {
+                deleteMemoFromLocal(id);
+            }
+            closeConfirmModal();
+        }
+
+        function deleteMemoFromLocal(id) {
+            localData.memo_rapat = localData.memo_rapat.filter(x => x.id !== id);
+            localStorage.setItem('sman9_memo_rapat', JSON.stringify(localData.memo_rapat));
+            showToast("Memo terhapus dari memori lokal", "info");
+            updateGlobalView();
+        }
+
+        // Tampilkan Pratinjau Cetak PDF Memo Resmi SMAN 9 Halbar
+        window.openPrintPreview = function(id) {
+            const item = localData.memo_rapat.find(x => x.id === id);
+            if (!item) return;
+
+            // Generate nomor kearsipan surat dinas acak
+            const dummyNo = "421.3/9" + Math.floor(Math.random() * 80 + 10) + "/SMAN.09/HB/" + new Date(item.date).getFullYear();
+
+            document.getElementById('print-memo-no').innerText = `No: ${dummyNo}`;
+            document.getElementById('print-memo-title').innerText = item.title;
+            document.getElementById('print-memo-author').innerText = item.author;
+            document.getElementById('print-memo-date').innerText = formatIndoDate(item.date);
+            document.getElementById('print-memo-loc-time').innerText = `${item.time} | Tempat: ${item.location}`;
+            document.getElementById('print-memo-content').innerText = item.content;
+            document.getElementById('print-memo-sign-name').innerText = item.author.split('(')[0].trim();
+            
+            const today = new Date();
+            document.getElementById('print-memo-curr-date').innerText = `${today.getDate()} ${getMonthIndo(today.getMonth())} ${today.getFullYear()}`;
+
+            document.getElementById('print-modal').classList.remove('hidden');
+        }
+
+        window.closePrintModal = function() {
+            document.getElementById('print-modal').classList.add('hidden');
+        }
+
+        // Utilitas Cetak Terfokus ke Div Cetak
+        window.printMemoDiv = function() {
+            const printContents = document.getElementById('printable-area').innerHTML;
+            const originalContents = document.body.innerHTML;
+
+            document.body.innerHTML = printContents;
+            window.print();
+            
+            // Reload halaman untuk mengembalikan kondisi aplikasi semula dengan aman
+            window.location.reload();
+        }
+
+        // Utilitas Tanggal format Indonesia
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return "-";
+            const d = new Date(dateStr);
+            if (isNaN(d)) return dateStr;
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = getMonthIndo(d.getMonth());
+            const year = d.getFullYear();
+            return `${day} ${month} ${year}`;
+        }
+
+        function getMonthIndo(idx) {
+            const m = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            return m[idx];
+        }
+
+        // Toast Melayang
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let borderStyle = "border-l-4 border-emerald-500";
+            let icon = '<i class="fa-solid fa-circle-check text-emerald-500 mr-2.5"></i>';
+            if (type === 'error') {
+                borderStyle = "border-l-4 border-red-500";
+                icon = '<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2.5"></i>';
+            } else if (type === 'info') {
+                borderStyle = "border-l-4 border-indigo-500";
+                icon = '<i class="fa-solid fa-info-circle text-indigo-500 mr-2.5"></i>';
+            }
+
+            toast.className = `flex items-center p-4 rounded-2xl text-xs font-bold bg-white shadow-xl ${borderStyle} border border-slate-100 pointer-events-auto transition duration-300 max-w-sm z-50`;
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Ekspor ke CSV
+        window.exportToCSV = function(type) {
+            const list = type === 'surat-masuk' ? localData.surat_masuk : localData.surat_keluar;
+            if (list.length === 0) {
+                showToast("Data kosong", "error");
+                return;
+            }
+
+            let csv = "data:text/csv;charset=utf-8,";
+            csv += "Nomor Surat,Asal/Tujuan,Perihal,Tanggal,Prioritas,Nama File\n";
+
+            list.forEach(item => {
+                const row = [
+                    `"${item.no_surat}"`,
+                    `"${item.source_dest}"`,
+                    `"${item.subject}"`,
+                    `"${item.date}"`,
+                    `"${item.priority}"`,
+                    `"${item.fileName || 'Tidak Ada'}"`
+                ].join(",");
+                csv += row + "\n";
+            });
+
+            const enc = encodeURI(csv);
+            const a = document.createElement("a");
+            a.setAttribute("href", enc);
+            a.setAttribute("download", `Arsip_${type}_SMAN9_HALBAR.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Berhasil mengekspor tabel ke CSV!", "success");
+        }
+
+        // Tangani File Upload Asli No-Code
+        window.triggerFileInput = function(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        window.handleFileChange = function(event, statusLabelId) {
+            const f = event.target.files[0];
+            if (f) {
+                const r = new FileReader();
+                r.onload = function(e) {
+                    selectedFileBase64 = e.target.result;
+                    selectedFileName = f.name;
+                    selectedFileMime = f.type;
+
+                    const lbl = document.getElementById(statusLabelId);
+                    lbl.innerText = `SIAP SIMPAN: ${f.name}`;
+                    lbl.className = "text-xs font-black text-emerald-600 animate-pulse";
+                    showToast("Berhasil memproses dokumen asli! Klik 'Simpan Berkas' untuk menyelesaikan.", "success");
+                }
+                r.readAsDataURL(f);
+            }
+        }
+
+        // Pengendali Modal Tambah Data Baru
+        window.openAddModal = function(type) {
+            selectedFileBase64 = null;
+            selectedFileName = null;
+            selectedFileMime = null;
+
+            if (type === 'masuk' || type === 'keluar') {
+                document.getElementById('doc-id').value = '';
+                document.getElementById('doc-type').value = type;
+                document.getElementById('doc-no').value = '';
+                document.getElementById('doc-source-dest').value = '';
+                document.getElementById('doc-subject').value = '';
+                document.getElementById('doc-notes').value = '';
+                document.getElementById('doc-priority').value = 'Biasa';
+                
+                const today = new Date().toISOString().slice(0, 10);
+                document.getElementById('doc-date').value = today;
+                document.getElementById('doc-action-date').value = today;
+
+                document.getElementById('file-upload-status').innerText = "Ketuk untuk melampirkan berkas scan digital asli (PDF/Gambar/Word)";
+                document.getElementById('file-upload-status').className = "text-xs font-bold text-slate-600";
+
+                if (type === 'masuk') {
+                    document.getElementById('doc-modal-title').innerText = "Arsipkan Surat Masuk Baru";
+                    document.getElementById('lbl-source-dest').innerText = "Pengirim / Instansi Asal *";
+                    document.getElementById('lbl-date').innerText = "Tanggal Tertera di Surat *";
+                    document.getElementById('lbl-action-date').innerText = "Tanggal Surat Diterima *";
+                } else {
+                    document.getElementById('doc-modal-title').innerText = "Arsipkan Surat Keluar Baru";
+                    document.getElementById('lbl-source-dest').innerText = "Tujuan / Penerima Surat *";
+                    document.getElementById('lbl-date').innerText = "Tanggal Dikirimkan *";
+                    document.getElementById('lbl-action-date').innerText = "Tanggal Surat Terbit *";
+                }
+
+                document.getElementById('doc-modal').classList.remove('hidden');
+            } else if (type === 'memo') {
+                document.getElementById('memo-modal-title').innerText = "Terbitkan Memo Rapat Guru";
+                document.getElementById('memo-id').value = '';
+                document.getElementById('memo-title').value = '';
+                document.getElementById('memo-date').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('memo-time').value = '09:00 WIT - Selesai';
+                document.getElementById('memo-location').value = 'Perpustakaan SMAN 9 Halbar';
+                document.getElementById('memo-author').value = 'Ahmad Yani, S.I.Pust. (Kepala Perpustakaan)';
+                document.getElementById('memo-content').value = '';
+
+                document.getElementById('memo-file-status').innerText = "Ketuk untuk melampirkan berkas penunjang rapat";
+                document.getElementById('memo-file-status').className = "text-xs font-bold text-slate-600";
+
+                document.getElementById('memo-modal').classList.remove('hidden');
+            }
+        }
+
+        window.closeDocModal = function() {
+            document.getElementById('doc-modal').classList.add('hidden');
+        }
+
+        window.closeMemoModal = function() {
+            document.getElementById('memo-modal').classList.add('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingDeleteAction = null;
+        }
+
+        // Hubungkan Tombol Konfirmasi Dialog Kustom
+        document.getElementById('btn-confirm-execute').addEventListener('click', () => {
+            if (pendingDeleteAction) pendingDeleteAction();
+        });
+
+        // Event Onload Window
+        window.onload = function() {
+            // Jam Digital Real-Time WIT (Waktu Indonesia Timur)
+            setInterval(() => {
+                const now = new Date();
+                const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+                document.getElementById('live-time').innerText = `${days[now.getDay()]}, ${now.getDate()} ${getMonthIndo(now.getMonth())} ${now.getFullYear()} | ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIT`;
+            }, 1000);
+
+            // Handler Sidebar Responsif
+            const sb = document.getElementById('sidebar');
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const toggleSb = document.getElementById('toggle-sidebar');
+
+            menuBtn.addEventListener('click', () => sb.classList.toggle('hidden'));
+            toggleSb.addEventListener('click', () => sb.classList.add('hidden'));
+
+            // Memulai Basis Data & Visualisasi Data
+            initDatabase();
+
+            // Pindah Default Tab
+            switchTab('dashboard');
+        };
+
+    </script>
+</body>
+</html>
